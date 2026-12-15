@@ -1,101 +1,17 @@
-# 🕊️ Featherweight – A Private AI Companion for Emotional Wellness
+# Featherweight journal
 
-Featherweight is a lightweight journaling and conversation assistant powered by uncensored large language models. It’s designed to help users reflect, heal, and grow — with privacy, personality, and emotional depth at its core.
+This version of Featherweight accepts incoming email as part of its journaling workflow. The [shared schema](shared/schema.ts) defines the records for the journal, conversations, and email. The root [SendGrid webhook](server/webhook-sendgrid.ts) is a small path you can run and inspect without a database or a provider account.
 
-Flappy, the companion at the heart of Featherweight, is a mystical, emotionally intelligent character trained on therapeutic practices and user memory. It evolves with the user and appears across platforms: web, email, SMS, and eventually physical plush toys and mobile apps.
+## What happens when a reply fails?
 
----
+A recognized user's message is saved before the conversation service generates a reply, so the inbox retains the email even if the reply fails. Saving it as a journal entry is a separate user decision. An unknown sender creates no email record. The [handler tests](test/sendgrid-webhook.test.mjs) exercise both outcomes with synthetic messages and check that the handler's diagnostics omit message content.
 
-## ✨ Key Features
+From the repository root with Node.js 24 or later, run both suites.
 
-### 🧠 AI-Powered Emotional Journaling
-- Flappy engages users in conversation and transforms those dialogues into organized journal entries.
-- Uses **Llama-3.1-405B** for high-context inference, emotional tone tracking, and memory awareness.
-- Journaling entries are stored securely and can be accessed or continued via multiple channels.
+```sh
+node --test test/email-content-extractor.test.mjs test/sendgrid-webhook.test.mjs
+```
 
-### 📬 Multi-Channel Access
-- Flappy can communicate with users through:
-  - Web interface
-  - SMS (Twilio integration)
-  - Email (SendGrid SMTP integration)
-- Mobile app (iOS & Android) is currently in development.
+The [engineering walkthrough](ENGINEERING.md) maps the Express route to its parser and handler. The tests use the actual parsing and handler code with an in-memory store and conversation service. Inputs include decoded form fields, browser-encoded multipart data, and JSON.
 
-### 🧸 Flappy Plush Prototype (In Progress)
-- Connected Bluetooth/WiFi plush that allows users to talk to Flappy physically.
-- Responds with speech synthesized from Venice-powered LLM responses.
-- Emotional LED expressions and contextual replies in sync with the mobile app.
-
-### 🪙 Pet Evolution & Token Integration (Coming)
-- Companion evolution based on journaling streaks, on-chain interaction, and XP.
-- Solana-based token (FVW) will power the reputation, governance, and staking ecosystem.
-- XP events (journaling, wallet actions) influence pet appearance and Flappy’s interaction logic.
-
----
-
-## 🔧 Bug Fixes (June 2025)
-
-Recent critical improvements:
-
-### ✅ Email Conversation Context
-- Replaced generic replies with AI-powered, contextual back-and-forth using `emailConversation` content type.
-- Threading headers (`In-Reply-To`, `References`) now maintain proper flow.
-
-### ✅ SMS Memory & Tone
-- Full conversation history is now passed during SMS replies.
-- Prompt generation respects tone and previous interactions.
-
-### ✅ Prompt Generation Fixes
-- Missing `emailConversation` case added to ensure correct behavior across formats.
-
-### ✅ Storage & Threading
-- Fixed conversation metadata and ID consistency.
-- Conversations now persist and evolve properly across all channels.
-
-📂 Key files modified:
-- `/server/email.ts`
-- `/server/openai.ts`
-- `/server/twilio.ts`
-
----
-
-## 🧪 Tech Stack
-
-- **LLM:** Llama-3.1-405B via Venice API
-- **Backend:** Node.js + pnpm + Express
-- **Frontend:** React (Replit-hosted)
-- **Database:** Supabase (Postgres)
-- **Integrations:** Twilio (SMS), SendGrid (Email), Venice API (LLM Inference)
-
----
-
-## 🛠️ Currently In Development
-
-- Mobile app UX (iOS/Android)
-- Flappy plush speaker + LED prototype
-- Solana FVW token drop via Candle & Raydium
-- Flappy & Friends YouTube pilot
-- Community soul-circle experience w/ live journaling
-
----
-
-## 📌 Expected Behavior (Post-Bug Fixes)
-
-- **Email & SMS**: Flappy now holds full conversations with memory across replies.
-- **Conversations**: Properly saved, threaded, and associated with journal logs.
-- **AI**: Richer, more personalized output across every channel.
-
----
-
-## 👥 Join the Mission
-
-Featherweight is a new kind of AI wellness product — one that listens more than it speaks. Whether you’re a developer, emotional tech thinker, or community organizer, we’re building this space for (and with) real people.
-
-More to come soon.
-
----
-
-## 🧬 License
-
-MIT for open-source logic components. Proprietary assets like Flappy IP and the plush toy designs are developed and held under the August9teen creative studio.
-
----
+The [original product overview](https://github.com/kunleulysses/featherweight2/blob/ae60232a1487c1d1d841abdfb248e52b8c7aa22c/README.md) records the project's wider journaling and companion plans. It identifies the open-source logic as MIT and the Flappy character and plush designs as proprietary to August9teen.
